@@ -1,4 +1,18 @@
-const C='tarneem-v1',F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
-self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request))));
+// الشبكة الأول، ولو مفيش نت يفتح النسخة المحفوظة
+const CACHE = 'rhythm-net-first-1';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res.status === 200) await cache.put(req, res.clone()).catch(() => {});
+      return res;
+    } catch (err) {
+      return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+    }
+  })());
+});
