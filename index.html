@@ -38,6 +38,14 @@ label{display:flex;gap:8px;align-items:center;margin-top:8px}label input{flex:1}
 <div class="g" style="margin-top:6px"><button id="fill">فيل</button><button id="end">ختام</button></div>
 <button id="rec" style="width:100%;margin-top:6px">سجّل صوتي مع الإيقاع</button>
 <label>المايك <select id="micsel" style="flex:1;min-width:0"><option value="">مايك الموبايل</option></select></label>
+<label>الإيقاع طالع من <select id="outsel" style="flex:1;min-width:0"><option value="540">سماعة إيربودز / بلوتوث</option><option value="200">سماعة الموبايل</option><option value="150">سماعة سلك</option></select></label>
+<label><input id="denoise" type="checkbox" checked> عزل الدوشة</label>
+<label><input id="chon" type="checkbox"> كوردات بتتبع صوتي (بالسماعة)</label>
+<label>المقام <select id="maq" style="flex:1;min-width:0"><option value="nah">نهاوند</option><option value="kurd">كرد</option><option value="ajam">عجم</option><option value="hij">حجاز</option><option value="rast">راست</option><option value="bay">بياتي</option></select></label>
+<label>القرار <select id="ton" style="flex:1;min-width:0"></select></label>
+<button id="hear" type="button">خد القرار من صوتي</button>
+<div id="chmsg"></div>
+<label hidden style="display:none">ظبط التزامن <input id="sync" type="range" min="0" max="900" step="10" value="540"> <span id="syncv">540</span></label>
 <div id="recmsg" role="status"></div>
 <audio id="play" controls hidden style="width:100%"></audio>
 <button id="save" hidden style="width:100%">احفظ التسجيل</button>
@@ -93,10 +101,10 @@ let cym;
 function crash(time){if(!cym){cym=ac.createBuffer(2,ac.sampleRate*3.5|0,ac.sampleRate);for(let n=0;n<2;n++){const a=cym.getChannelData(n);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}}
 for(const [type,f,v,len] of [['highpass',5000,.7,1.4],['bandpass',9000,.6,1.4]]){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=cym;b.type=type;b.frequency.value=f;g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(v,time+.006);g.gain.setTargetAtTime(0,time+.006,len/5);s.connect(b).connect(g).connect(out);s.start(time);s.stop(time+len)}}
 function tick(){
-while(playing&&t<ac.currentTime+.12){
+while(playing&&t<ac.currentTime+(document.hidden?1.5:.12)){
 const sub=cur[2],dur=60/bpm/sub;
 if(count>0){tone(t,1200,1200,.06,.5);t+=60/bpm;count--;continue}
-if(step==0){if(next){cur=next;next=null;bar=-1;draw();continue}filling=fillQ;fillQ=false;ending=endQ;endQ=false;v=nv;bar=(bar+1)%4;bars++;$('bar').textContent='المازورة '+(bar+1)+' من 4';marks()}
+if(step==0){if(next){cur=next;next=null;bar=-1;draw();continue}filling=fillQ;fillQ=false;ending=endQ;endQ=false;v=nv;bar=(bar+1)%4;bars++;$('bar').textContent='المازورة '+(bar+1)+' من 4';marks();window.chordBar&&chordBar(t,pats()[0].length*60/bpm/cur[2])}
 const p=pats(),n=p[0].length,west=!!cur[4],late=(filling||ending)&&step>=n/2;
 for(let l=0;l<p.length;l++){const c=p[l][step];if(c!='.'&&!(late&&l==1))hit(c,t)}
 if(late)hit(west?'S':step%2?'k':'T',t);
@@ -107,10 +115,22 @@ t+=dur;step=(step+1)%n;
 if(step==0&&ending){hit(west?'K':'D',t);stop();marks()}
 }}
 function light(s){[...$('dots').children].forEach((d,i)=>d.className=playing&&i==s?'on':'')}
-function start(){audio();playing=true;bar=-1;bars=0;step=0;t=ac.currentTime+.08;count=0;timer=setInterval(tick,25);$('go').textContent='وقّف';$('go').className='on';keepAwake()}
+let keep;
+function background(on){
+if(!keep){const r=8000,n=r*20,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+for(let i=0;i<n;i++)v.setInt16(44+i*2,i%2?3:-3,true);
+keep=new Audio(URL.createObjectURL(new Blob([v],{type:'audio/wav'})));keep.loop=true}
+if(on)keep.play().catch(()=>{});else keep.pause();
+const m=navigator.mediaSession;if(!m)return;
+if(window.MediaMetadata)m.metadata=new MediaMetadata({title:'إيقاعات الترنيم',artist:cur[0],artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
+m.playbackState=on?'playing':'paused';
+m.setActionHandler('play',()=>{if(!playing)start()});m.setActionHandler('pause',()=>{if(playing)stop()});
+}
+function start(){background(true);audio();playing=true;bar=-1;bars=0;step=0;t=ac.currentTime+.08;count=0;timer=setInterval(tick,25);$('go').textContent='وقّف';$('go').className='on';keepAwake()}
 function keepAwake(){const no=()=>$('awake').textContent='الموبايل مش سامح نمنع قفل الشاشة هنا. زوّد مدة إطفاء الشاشة من الإعدادات.';if(!navigator.wakeLock)return no();navigator.wakeLock.request('screen').then(l=>{if(!playing)return l.release();lock=l;$('awake').textContent='الشاشة هتفضل منوّرة'},no)}
-document.addEventListener('visibilitychange',()=>{if(playing&&document.visibilityState=='visible'){ac.resume();keepAwake()}});
-function stop(){playing=false;clearInterval(timer);fillQ=endQ=filling=ending=false;$('go').textContent='ابدأ';$('go').className='';if(lock)lock.release();lock=null;$('awake').textContent='';light(-1)}
+document.addEventListener('visibilitychange',()=>{if(playing&&document.hidden)tick();if(playing&&document.visibilityState=='visible'){ac.resume();keepAwake()}});
+function stop(){window.chordStop&&chordStop();background(false);playing=false;clearInterval(timer);fillQ=endQ=filling=ending=false;$('go').textContent='ابدأ';$('go').className='';if(lock)lock.release();lock=null;$('awake').textContent='';light(-1)}
 function tempo(v){bpm=Math.min(200,Math.max(40,Math.round(v)));$('bpm').textContent=bpm;$('tempo').value=bpm}
 function draw(){$('dots').innerHTML='<i></i>'.repeat(cur[3].length);marks()}
 function marks(){document.querySelectorAll('[data-i]').forEach(b=>b.className=all[b.dataset.i]==(next||cur)?'on':'');$('fill').className=fillQ||filling?'on':'';$('end').className=endQ||ending?'on':'';document.querySelectorAll('[data-v]').forEach(b=>b.className=+b.dataset.v==nv?'on':'')}
@@ -127,8 +147,12 @@ const dl=window.claude?window.claude.use('downloads'):Promise.resolve(null);
 $('rec').onclick=async()=>{
 if(mr&&mr.state=='recording'){mr.stop();return}
 if(busy)return;busy=true;let mic;
-try{if(!navigator.mediaDevices||!window.MediaRecorder)throw{name:'NoSupport'};const opts={echoCancellation:false,noiseSuppression:false,autoGainControl:false},pick=$('micsel').value;if(pick)opts.deviceId={exact:pick};mic=await navigator.mediaDevices.getUserMedia({audio:opts});const mics=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput');$('micsel').replaceChildren(...mics.map(d=>new Option(d.label||'مايك',d.deviceId)));const want=mics.find(d=>d.deviceId==pick)||mics.find(d=>/speakerphone|built-?in|phone mic/i.test(d.label));if(want){$('micsel').value=want.deviceId;if(mic.getAudioTracks()[0].getSettings().deviceId!=want.deviceId){mic.getTracks().forEach(x=>x.stop());opts.deviceId={exact:want.deviceId};mic=await navigator.mediaDevices.getUserMedia({audio:opts})}}audio();await ac.resume();
-const dest=ac.createMediaStreamDestination(),src=ac.createMediaStreamSource(mic),chunks=[];src.connect(dest);const late=ac.createDelay(2);late.delayTime.value=.54;master.connect(late);late.connect(dest);
+try{if(!navigator.mediaDevices||!window.MediaRecorder)throw{name:'NoSupport'};const opts={echoCancellation:false,noiseSuppression:$('denoise').checked,autoGainControl:false},pick=$('micsel').value;if(pick)opts.deviceId={exact:pick};mic=await navigator.mediaDevices.getUserMedia({audio:opts});const mics=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput');$('micsel').replaceChildren(...mics.map(d=>new Option(d.label||'مايك',d.deviceId)));const want=mics.find(d=>d.deviceId==pick)||mics.find(d=>/speakerphone|built-?in|phone mic/i.test(d.label));if(want){$('micsel').value=want.deviceId;if(mic.getAudioTracks()[0].getSettings().deviceId!=want.deviceId){mic.getTracks().forEach(x=>x.stop());opts.deviceId={exact:want.deviceId};mic=await navigator.mediaDevices.getUserMedia({audio:opts})}}audio();await ac.resume();
+const dest=ac.createMediaStreamDestination(),src=ac.createMediaStreamSource(mic),chunks=[];const boost=ac.createGain(),lim=ac.createDynamicsCompressor();boost.gain.value=6;lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;const hp=ac.createBiquadFilter(),air=ac.createBiquadFilter(),gate=ac.createGain(),an=ac.createAnalyser(),verb=ac.createConvolver(),wet=ac.createGain(),ir=ac.createBuffer(2,ac.sampleRate*1.4|0,ac.sampleRate);
+hp.type='highpass';hp.frequency.value=90;air.type='highshelf';air.frequency.value=5000;air.gain.value=3;an.fftSize=1024;
+for(let n=0;n<2;n++){const a=ir.getChannelData(n);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)}verb.buffer=ir;wet.gain.value=.22;
+src.connect(hp);hp.connect(an);hp.connect(air).connect(gate).connect(boost).connect(lim).connect(dest);lim.connect(verb).connect(wet).connect(dest);
+if($('denoise').checked){const d=new Float32Array(1024);let open=0;const id=setInterval(()=>{if(mic.getTracks()[0].readyState=='ended')return clearInterval(id);an.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;if(Math.sqrt(s/1024)>.012)open=ac.currentTime+.35;gate.gain.setTargetAtTime(ac.currentTime<open?1:.15,ac.currentTime,ac.currentTime<open?.01:.15)},20)}const late=ac.createDelay(2);late.delayTime.value=$('sync').value/1000;master.connect(late);const bed=ac.createGain();bed.gain.value=.4;late.connect(bed).connect(dest);
 mr=new MediaRecorder(dest.stream);
 mr.ondataavailable=e=>chunks.push(e.data);
 mr.onstop=()=>{mic.getTracks().forEach(x=>x.stop());src.disconnect();master.disconnect(late);blob=new Blob(chunks,{type:mr.mimeType});$('play').src=URL.createObjectURL(blob);$('play').hidden=$('save').hidden=false;$('rec').textContent='سجّل صوتي مع الإيقاع';$('rec').className='';$('recmsg').textContent='التسجيل جاهز'};
@@ -152,5 +176,36 @@ document.addEventListener('keydown',e=>{const right=['ArrowRight','ArrowDown','P
 tempo(bpm);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>
+(()=>{const s=document.getElementById('sync'),o=document.getElementById('outsel'),v=document.getElementById('syncv'),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,x)=>{try{localStorage.setItem(k,x)}catch(e){}};
+const saved=()=>o.value,show=()=>{s.value=saved();v.textContent=s.value};
+o.value=get('out')||'540';show();
+o.onchange=()=>{put('out',o.value);show()};
+s.oninput=()=>{v.textContent=s.value;put('sync-'+o.value,s.value)}})();
+</script>
+<script>
+(()=>{const q=id=>document.getElementById(id),M=['',' m'],names=['دو','دو#','ري','مي b','مي','فا','فا#','صول','لا b','لا','سي b','سي'];
+const maj=[0,4,7],min=[0,3,7],five=[0,7,12];
+const C={nah:[[0,min],[5,min],[7,maj],[8,maj],[10,maj],[3,maj]],kurd:[[0,min],[1,maj],[3,maj],[5,min],[10,min]],ajam:[[0,maj],[5,maj],[7,maj],[9,min],[2,min]],hij:[[0,maj],[1,maj],[5,min],[10,min]],rast:[[0,five],[5,five],[7,five],[2,five]],bay:[[0,five],[5,min],[3,maj],[10,five]]};
+names.forEach((n,i)=>q('ton').add(new Option(n,48+i)));q('ton').value=50;
+let an,stream,buf,heard=[],grab=null,nodes=[],last=0;
+function pitch(){an.getFloatTimeDomainData(buf);const sr=ac.sampleRate,W=1024;let e=0;for(let i=0;i<W;i++)e+=buf[i]*buf[i];if(Math.sqrt(e/W)<.015)return;
+const lo=Math.floor(sr/800),hi=Math.min(buf.length-W,Math.ceil(sr/80)),r=[];let best=0;
+for(let l=lo;l<=hi;l++){let a=0,b=0;for(let i=0;i<W;i++){a+=buf[i]*buf[i+l];b+=buf[i+l]*buf[i+l]}r[l]=a/Math.sqrt(e*b+1e-9);if(r[l]>best)best=r[l]}
+if(best<.85)return;for(let l=lo+1;l<hi;l++)if(r[l]>=best*.92&&r[l]>=r[l-1]&&r[l]>=r[l+1])return 69+12*Math.log2(sr/l/440)}
+async function listen(){if(an)return true;try{audio();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});an=ac.createAnalyser();an.fftSize=4096;buf=new Float32Array(4096);ac.createMediaStreamSource(stream).connect(an);
+setInterval(()=>{const m=pitch();if(m===undefined)return;if(grab)grab.push(m);else{heard.push(m);if(heard.length>200)heard.shift()}},60);return true}catch(e){q('chmsg').textContent='المايك مش متاح. اسمح للبرنامج باستخدامه.';return false}}
+q('chon').onchange=async()=>{if(q('chon').checked){if(!await listen())q('chon').checked=false}else chordStop()};
+q('hear').onclick=async()=>{if(!await listen())return;q('chmsg').textContent='غنّي نغمة القرار وثبّتها...';grab=[];setTimeout(()=>{const g=grab.sort((a,b)=>a-b);grab=null;if(g.length<10){q('chmsg').textContent='ما سمعتش كويس، جرّب تاني.';return}
+let m=g[g.length>>1];while(m<48)m+=12;while(m>=60)m-=12;const i=Math.round(m)%12,o=new Option(names[i]+' (بصوتك)',m);q('ton').add(o);q('ton').value=o.value;q('chmsg').textContent='القرار: '+names[i]},2500)};
+window.chordStop=()=>{nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[];heard=[];last=0};
+function voice(m,at,len,type,vol){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);f.type='lowpass';f.frequency.value=1400;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.08);g.gain.setValueAtTime(vol,at+len-.1);g.gain.linearRampToValueAtTime(0,at+len);o.connect(f).connect(g).connect(out);o.start(at);o.stop(at+len);nodes.push(o);o.onended=()=>nodes.splice(nodes.indexOf(o),1)}
+window.chordBar=(at,len)=>{if(!q('chon').checked)return;const list=C[q('maq').value],ton=+q('ton').value;let pick=0,top=0;
+list.forEach(([root,iv],k)=>{let s=0;for(const m of heard){const rel=((m-ton-root)%12+12)%12;iv.forEach((x,j)=>{const d=Math.abs(rel-x%12);if(Math.min(d,12-d)<.6)s+=j?1:1.3})}if(k==last)s*=1.1;if(k==0)s*=1.1;if(s>top){top=s;pick=k}});
+if(heard.length<4)pick=last;last=pick;heard=[];const[root,iv]=list[pick],base=ton+root;
+iv.forEach(x=>voice(base+x+(root>6?0:12),at,len,'sawtooth',.035));voice(base-(root>6?24:12),at,len,'triangle',.16);
+q('chmsg').textContent='الكورد: '+names[Math.round(base)%12]+(iv===min?' m':iv===five?' 5':'')};
+})();
+</script>
 </body>
 </html>
