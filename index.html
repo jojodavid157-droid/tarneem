@@ -51,7 +51,7 @@ label{display:flex;gap:8px;align-items:center;margin-top:8px}label input{flex:1}
 <label><span style="width:6.5rem">صوتي</span> <input id="m-vox" type="range" min="0" max="200" value="100"></label>
 <label><span style="width:6.5rem">صوت الإيقاع</span> <input id="m-bed" type="range" min="0" max="100" value="40"></label>
 <button id="m-reset" type="button" style="width:100%;margin-top:6px">رجّع الأصلي</button></details>
-<label hidden style="display:none">ظبط التزامن <input id="sync" type="range" min="0" max="900" step="10" value="540"> <span id="syncv">540</span></label>
+<label>ظبط التزامن <input id="sync" type="range" min="0" max="900" step="10" value="540"> <span id="syncv">540</span></label>
 <div id="recmsg" role="status"></div>
 <audio id="play" controls hidden style="width:100%"></audio>
 <button id="save" hidden style="width:100%">احفظ التسجيل</button>
@@ -234,10 +234,10 @@ level(0);
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <script>
 (()=>{const s=document.getElementById('sync'),o=document.getElementById('outsel'),v=document.getElementById('syncv'),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,x)=>{try{localStorage.setItem(k,x)}catch(e){}};
-const saved=()=>o.value,show=()=>{s.value=saved();v.textContent=s.value};
+const saved=()=>get('sync2-'+o.value)||o.value,show=()=>{s.value=saved();v.textContent=s.value};
 o.value=get('out')||'540';show();
 o.onchange=()=>{put('out',o.value);show()};
-s.oninput=()=>{v.textContent=s.value;put('sync-'+o.value,s.value);mixNow()}})();
+s.oninput=()=>{v.textContent=s.value;put('sync2-'+o.value,s.value);mixNow()}})();
 </script>
 <script>
 (()=>{const s=document.getElementById('lang');let l='ar';try{l=localStorage.getItem('lang')||'ar'}catch(e){}s.value=l;
