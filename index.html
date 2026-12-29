@@ -51,7 +51,7 @@ label{display:flex;gap:8px;align-items:center;margin-top:8px}label input{flex:1}
 <label><span style="width:6.5rem">صوتي</span> <input id="m-vox" type="range" min="0" max="200" value="100"></label>
 <label><span style="width:6.5rem">صوت الإيقاع</span> <input id="m-bed" type="range" min="0" max="100" value="40"></label>
 <button id="m-reset" type="button" style="width:100%;margin-top:6px">رجّع الأصلي</button></details>
-<label>ظبط التزامن <input id="sync" type="range" min="0" max="900" step="10" value="540"> <span id="syncv">540</span></label>
+<label hidden style="display:none">ظبط التزامن <input id="sync" type="range" min="0" max="900" step="10" value="540"> <span id="syncv">540</span></label>
 <div id="recmsg" role="status"></div>
 <audio id="play" controls hidden style="width:100%"></audio>
 <button id="save" hidden style="width:100%">احفظ التسجيل</button>
@@ -97,7 +97,7 @@ const $=id=>document.getElementById(id),all=[...E,...W];
 let v=0,nv=0,bar=-1;
 function pats(){const i=all.indexOf(cur),get=k=>k?[].concat(X[i][k-1]):cur.slice(3),a=get(0),b=get(bar==3?(v+1)%4:v),h=cur[2]*Math.floor(cur[3].length/cur[2]/2),p=a.map((x,l)=>x.slice(0,h)+b[l].slice(h)),e=p[0].length-2;if(bar==1&&!cur[4]&&p[0][e]=='.')p[0]=p[0].slice(0,e)+'k'+p[0].slice(e+1);return p}
 let cur=all[0],next=null,bpm=95,ac,out,noise,timer,step=0,t=0,playing=false,fillQ=false,filling=false,endQ=false,ending=false,count=0,lock;
-function audio(){if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});out=ac.createGain();const c=ac.createDynamicsCompressor();out.connect(c).connect(ac.destination);master=c;const rv=ac.createConvolver(),wet=ac.createGain(),ir=ac.createBuffer(2,ac.sampleRate*.9|0,ac.sampleRate);for(let n=0;n<2;n++){const a=ir.getChannelData(n);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)}rv.buffer=ir;wet.gain.value=.18;out.connect(rv).connect(wet).connect(c);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;vol()}
+function audio(){if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();const c=ac.createDynamicsCompressor();out.connect(c).connect(ac.destination);master=c;const rv=ac.createConvolver(),wet=ac.createGain(),ir=ac.createBuffer(2,ac.sampleRate*.9|0,ac.sampleRate);for(let n=0;n<2;n++){const a=ir.getChannelData(n);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)}rv.buffer=ir;wet.gain.value=.18;out.connect(rv).connect(wet).connect(c);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;vol()}
 function vol(){if(out)out.gain.value=$('vol').value/80}
 function env(time,v,len){const g=ac.createGain();g.gain.setValueAtTime(v,time);g.gain.exponentialRampToValueAtTime(.001,time+len);g.connect(out);return g}
 function tone(time,f1,f2,len,v,type){const o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f1,time);o.frequency.exponentialRampToValueAtTime(f2,time+len);o.connect(env(time,v,len));o.start(time);o.stop(time+len)}
@@ -193,7 +193,7 @@ const dl=window.claude?window.claude.use('downloads'):Promise.resolve(null);
 $('rec').onclick=async()=>{
 if(mr&&mr.state=='recording'){mr.stop();return}
 if(busy)return;busy=true;let mic;
-try{if(!navigator.mediaDevices||!window.MediaRecorder)throw{name:'NoSupport'};const opts={echoCancellation:false,noiseSuppression:false,autoGainControl:false},pick=$('micsel').value;if(pick)opts.deviceId={exact:pick};mic=await navigator.mediaDevices.getUserMedia({audio:opts});const mics=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput');$('micsel').replaceChildren(...mics.map(d=>new Option(d.label||'مايك',d.deviceId)));const want=mics.find(d=>d.deviceId==pick)||mics.find(d=>/speakerphone|built-?in|phone mic/i.test(d.label));if(want){$('micsel').value=want.deviceId;if(mic.getAudioTracks()[0].getSettings().deviceId!=want.deviceId){mic.getTracks().forEach(x=>x.stop());opts.deviceId={exact:want.deviceId};mic=await navigator.mediaDevices.getUserMedia({audio:opts})}}audio();await ac.resume();
+try{if(!navigator.mediaDevices||!window.MediaRecorder)throw{name:'NoSupport'};const opts={echoCancellation:false,noiseSuppression:$('denoise').checked,autoGainControl:false},pick=$('micsel').value;if(pick)opts.deviceId={exact:pick};mic=await navigator.mediaDevices.getUserMedia({audio:opts});const mics=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput');$('micsel').replaceChildren(...mics.map(d=>new Option(d.label||'مايك',d.deviceId)));const want=mics.find(d=>d.deviceId==pick)||mics.find(d=>/speakerphone|built-?in|phone mic/i.test(d.label));if(want){$('micsel').value=want.deviceId;if(mic.getAudioTracks()[0].getSettings().deviceId!=want.deviceId){mic.getTracks().forEach(x=>x.stop());opts.deviceId={exact:want.deviceId};mic=await navigator.mediaDevices.getUserMedia({audio:opts})}}audio();await ac.resume();
 const dest=ac.createMediaStreamDestination(),bus=ac.createGain(),soft=ac.createWaveShaper();bus.gain.value=.8;soft.oversample='2x';soft.curve=Float32Array.from({length:2049},(_,i)=>{const x=i/1024-1,y=Math.abs(x);return Math.sign(x)*(y<.7?y:.7+.25*Math.tanh((y-.7)/.25))});bus.connect(soft).connect(dest);src=ac.createMediaStreamSource(mic),chunks=[];const boost=ac.createGain(),lim=ac.createDynamicsCompressor();boost.gain.value=4;lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;const hp=ac.createBiquadFilter(),air=ac.createBiquadFilter(),gate=ac.createGain(),an=ac.createAnalyser(),verb=ac.createConvolver(),wet=ac.createGain(),ir=ac.createBuffer(2,ac.sampleRate*1.4|0,ac.sampleRate);
 hp.type='highpass';hp.frequency.value=90;air.type='highshelf';air.frequency.value=5000;air.gain.value=3;an.fftSize=1024;
 for(let n=0;n<2;n++){const a=ir.getChannelData(n);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)}verb.buffer=ir;wet.gain.value=.22;
@@ -234,7 +234,7 @@ level(0);
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <script>
 (()=>{const s=document.getElementById('sync'),o=document.getElementById('outsel'),v=document.getElementById('syncv'),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,x)=>{try{localStorage.setItem(k,x)}catch(e){}};
-const saved=()=>get('sync-'+o.value)||o.value,show=()=>{s.value=saved();v.textContent=s.value};
+const saved=()=>o.value,show=()=>{s.value=saved();v.textContent=s.value};
 o.value=get('out')||'540';show();
 o.onchange=()=>{put('out',o.value);show()};
 s.oninput=()=>{v.textContent=s.value;put('sync-'+o.value,s.value);mixNow()}})();
