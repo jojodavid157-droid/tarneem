@@ -278,5 +278,13 @@ const db=20*Math.log10(peak||1e-4),lo=db<-18,hi=db>0;
 q('lv-bar').style.width=Math.max(0,Math.min(100,(db+40)/46*100))+'%';q('lv-bar').style.background=lo?'#d99a00':hi?'#c62828':'#2e7d32';
 q('lv-msg').textContent=lo?'واطي، قرّب من المايك':hi?'عالي، ابعد شوية':'مظبوط ✓'},80)})();
 </script>
+<style>
+@media(max-height:450px){
+.live main{padding:4px 8px}.live h1,.live #lang,.live #awake,.live #bar,.live button[onclick],.live .mode-btn,.live #play-back{display:none!important}
+.live #name{font-size:1rem;line-height:1.2;margin:0}.live #bpm{font-size:1.6rem;line-height:1.1}.live #dots{margin:3px 0}.live #dots i{height:6px}
+.live #go{height:56px;font-size:1.4rem;margin:0;padding:0}.live .g{gap:4px;margin-top:4px}.live .g button{height:44px;font-size:1.1rem;padding:0}.live #ns{height:40px;font-size:1rem;margin:4px 0 0;padding:0}
+}
+</style>
+<script>mode.classList.add('mode-btn');</script>
 </body>
 </html>
