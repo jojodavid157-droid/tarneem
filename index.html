@@ -22,8 +22,6 @@ input[type=range]{width:100%;accent-color:var(--on)}
 #go{width:100%;font-size:1.4rem;font-weight:800;padding:14px;margin-top:6px}
 label{display:flex;gap:8px;align-items:center;margin-top:8px}label input{flex:1}
 </style>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#7a2e3a">
 </head>
 <body><main>
@@ -36,7 +34,7 @@ label{display:flex;gap:8px;align-items:center;margin-top:8px}label input{flex:1}
 <div id="dots"></div>
 <button id="go">ابدأ</button>
 <div id="awake" role="status"></div>
-<div class="g" style="margin-top:6px"><button id="fill">فيل</button><button id="end">ختام</button></div>
+<div class="g" style="margin-top:6px"><button id="intro" type="button">مقدمة</button><button id="fill">فيل</button><button id="end">ختام</button></div>
 <details id="recbox" style="margin-top:6px"><summary style="border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px;text-align:center;font-weight:800;cursor:pointer">التسجيل</summary>
 <button id="lv-btn" type="button" style="width:100%;margin-top:6px">اختبر مستوى صوتي</button>
 <div dir="ltr" style="height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px"><div id="lv-bar" style="height:100%;width:0"></div></div>
@@ -107,6 +105,7 @@ function env(time,v,len){const g=ac.createGain();g.gain.setValueAtTime(v,time);g
 function tone(time,f1,f2,len,v,type){const o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f1,time);o.frequency.exponentialRampToValueAtTime(f2,time+len);o.connect(env(time,v,len));o.start(time);o.stop(time+len)}
 function hiss(time,type,f,len,v){const s=ac.createBufferSource(),b=ac.createBiquadFilter();s.buffer=noise;b.type=type;b.frequency.value=f;s.connect(b).connect(env(time,v,len));s.start(time,Math.random()*.5,len)}
 function hit(c,time){
+if(c=='C'){hiss(time,'highpass',4500,.9,.45);hiss(time,'bandpass',8500,.6,.35)}
 if(c=='B'){tone(time,120,91,.06,.8);tone(time,91,87,.6,1.3);tone(time,161,155,.22,.3);hiss(time,'lowpass',600,.05,.8)}
 if(c=='b'){tone(time,160,105,.05,.5);tone(time,105,98,.22,.8);tone(time,217,205,.1,.25);hiss(time,'bandpass',1200,.06,.6);hiss(time,'bandpass',3000,.09,.18)}
 if(c=='g'){tone(time,310,290,.05,.18,'triangle');hiss(time,'bandpass',2600,.05,.3)}
@@ -146,20 +145,64 @@ document.addEventListener('click',e=>{if(!playing&&e.target.closest('[data-i]'))
 $('s-save').onclick=()=>keepShape([...document.querySelectorAll('input[id^=i-]:checked')].map(c=>c.id.slice(2)));
 $('s-reset').onclick=()=>keepShape();
 $('s-copy').onclick=async()=>{if(!Object.keys(mine).length){$('s-msg').textContent='لسه مفيش تظبيطات محفوظة';return}const o=$('s-out');o.value=JSON.stringify(mine);o.hidden=false;o.select();try{await navigator.clipboard.writeText(o.value);$('s-msg').textContent='اتنسخت، ابعتها'}catch(e){$('s-msg').textContent='انسخ الكلام اللي في المربع'}};
+let introLeft=0,endBar=0,plan=null;
+function bigCrash(time){const len=1.1,buf=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),pk=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;hp.type='highpass';hp.frequency.value=4000;pk.type='peaking';pk.frequency.value=8500;pk.gain.value=6;
+g.gain.setValueAtTime(.12,time);g.gain.linearRampToValueAtTime(.42,time+.3);g.gain.exponentialRampToValueAtTime(.001,time+1);s.connect(hp).connect(pk).connect(g).connect(out);s.start(time);s.stop(time+len)}
+function play(c,time,vel){const main=out,g=ac.createGain();g.gain.value=vel;g.connect(main);out=g;hit(c,time);out=main}
+function makeBar(kind,n,west,v){const K=west?'K':'D',S=west?'S':'T',G=west?'S':'k',m={},put=(s,c,v,f)=>{s=Math.min(n-1,Math.round(s));(m[s]=m[s]||[]).push([f||0,c,v])},at=x=>Math.round(n*x/16),
+run=(a,b,list)=>{for(let s=a;s<b;s++)for(const f of [0,.5]){const q=(s-a+f)/(b-a);put(s,list[Math.min(list.length-1,Math.floor(q*list.length))],.45+.6*q,f)}},
+accent=(s,v)=>{put(s,K,v);put(s,S,v*.9);put(s,'C',v*.7)},beat=Math.max(1,Math.round(n/4));
+const roll=x=>run(at(x),n,[G,S]),hits=(c,list,vel)=>list.forEach(x=>put(at(x),c,vel));
+if(kind=='intro0'){
+if(v==0){for(let s=0;s<n;s+=beat)put(s,G,.6)}
+if(v==1){for(let s=0;s<n;s++){if(s%beat==0)put(s,K,.8);else if(s%2==0)put(s,G,.35)}hits(S,[12,14],.85)}
+if(v==2){hits(K,[0,6,8],.9);hits(S,[3,11],.8);hits(G,[2,5,10,13],.45);put(at(14),S,.9)}
+if(v==3){put(0,'C',.6);hits(K,[0,4,8,12],1);hits(S,[6,10,14],.8);hits(G,[2,3,7,11,15],.45)}}
+if(kind=='intro1'){
+if(v==0){hits(K,[0,8],.8);hits(S,[12,14],.8)}
+if(v==1){hits(K,[0,4,8],1);hits(S,[2,6],.7);roll(12)}
+if(v==2){hits(K,[0,4],1);hits(S,[3,6],.8);roll(8)}
+if(v==3){hits(K,[0,4,8,12],1);run(at(4),n,[G,G,S])}}
+if(kind=='fill'){
+if(v==0){put(at(12),S,.8);put(at(14),S,1)}
+if(v==1)roll(12);
+if(v==2){put(at(8),K,1);hits(S,[9,11],.8);roll(12)}
+if(v==3){for(const x of [8,11])accent(at(x),.9);put(at(10),G,.5);roll(12)}}
+if(kind=='end0'){
+if(v==0)hits(S,[12,14],.8);if(v==1)roll(12);if(v==2)roll(8);if(v==3){put(at(8),K,1);put(at(10),S,.8);roll(11)}}
+if(kind=='break'){put(0,K,1);
+if(v==0)put(at(8),K,.8);
+if(v==1){put(at(8),K,.9);put(at(12),S,.8);put(at(14),S,.9)}
+if(v==2){put(0,'C',.5);put(at(4),S,.7);put(at(8),K,.9);roll(12)}
+if(v==3){put(0,'C',.6);accent(at(4),.8);accent(at(8),.9);roll(10)}}
+return m}
+const at12=n=>Math.round(n*3/4);
+function barPlan(p,n,west){const K=west?'K':'D',S=west?'S':'T',G=west?'S':'k';
+if(introLeft>0)return{from:0,add:makeBar(introLeft==2?'intro0':'intro1',n,west,v),keep:0};
+if(ending)return endBar==0?{add:makeBar('end0',n,west,v),keep:at12(n)}:{add:makeBar('break',n,west,v),keep:0};
+if(filling)return{add:makeBar('fill',n,west,v),keep:n/2};
+const add={},put=(s,c,v)=>(add[s]=add[s]||[]).push([0,c,v]);
+for(let s=1;s<n;s++)if(p.every(l=>l[s]=='.')&&Math.random()<.13)put(s,G,west?.2:.35);
+if(bars%4==0){put(n-2,S,.55);put(n-1,Math.random()<.5?G:S,.75)}
+if(bars%8==1&&bars>1)put(0,'C',.6);
+return{add,keep:n}}
 function tick(){
 while(playing&&t<ac.currentTime+(document.hidden?1.5:.12)){
 const sub=cur[2],dur=60/bpm/sub;
 if(count>0){tone(t,1200,1200,.06,.5);t+=60/bpm;count--;continue}
-if(step==0){if(next){cur=next;next=null;bar=-1;draw();continue}filling=fillQ;fillQ=false;ending=endQ;endQ=false;v=nv;if(cur[0]+'|'+v!=applied)level(v);bar=(bar+1)%4;bars++;$('bar').textContent='المازورة '+(bar+1)+' من 4';marks()}
-const p=pats(),n=p[0].length,west=!!cur[4],late=(filling||ending)&&step>=n/2;
-for(let l=0;l<p.length;l++){const c=p[l][step];if(c!='.'&&!(late&&l==1)&&$(west?'i-drums':'i-tabla').checked)hit(c,t)}
-perc(west?(p[1][step]!='.'?'T':p[0][step]=='K'?'D':'.'):p[0][step],step,sub,t);
-if(late&&$(west?'i-drums':'i-tabla').checked)hit(west?'S':step%2?'k':'T',t);
+if(step==0){if(next){cur=next;next=null;bar=-1;draw();continue}filling=fillQ;fillQ=false;if(ending)endBar++;else{ending=endQ;endBar=0}endQ=false;if(introLeft>0||ending)filling=false;v=nv;if(cur[0]+'|'+v!=applied)level(v);bar=(bar+1)%4;bars++;$('bar').textContent='المازورة '+(bar+1)+' من 4';marks()}
+const p=pats(),n=p[0].length,west=!!cur[4],kit=west?'i-drums':'i-tabla';
+if(step==0||!plan){plan=barPlan(p,n,west);if(introLeft>0||ending)$('bar').textContent=ending?'الختام':'مقدمة'}
+const groove=step<plan.keep;
+if($(kit).checked){if(groove)for(let l=0;l<p.length;l++){const c=p[l][step];if(c!='.')play(c,t,.9+Math.random()*.2)}
+for(const [f,c,vel] of plan.add[step]||[])play(c,t+f*dur,vel)}
+if(groove&&introLeft==0)perc(west?(p[1][step]!='.'?'T':p[0][step]=='K'?'D':'.'):p[0][step],step,sub,t);
 const half=sub==3?1:sub==2?1:2;
-if(west&&$('i-hat').checked&&step%half==0)hiss(t,'highpass',7500,.04,step%sub?.15:.28);
+if(groove&&west&&$('i-hat').checked&&step%half==0)hiss(t,'highpass',7500,.04,step%sub?.15:.28);
 const s=step;setTimeout(()=>light(s),Math.max(0,(t-ac.currentTime)*1000));
-t+=dur;step=(step+1)%n;
-if(step==0&&ending){hit(west?'K':'D',t);stop();marks()}
+t+=dur*(ending&&endBar==1?1+.35*step/n:1);step=(step+1)%n;
+if(step==0){if(introLeft>0){introLeft--;if(!introLeft&&$(kit).checked)play('C',t,.7)}if(ending&&endBar>=1){if($(kit).checked){play(west?'K':'D',t,1.3);bigCrash(t)}stop();marks()}}
 }}
 function light(s){[...$('dots').children].forEach((d,i)=>d.className=playing&&i==s?'on':'')}
 let keep;
@@ -177,12 +220,13 @@ m.setActionHandler('play',()=>{if(!playing)start()});m.setActionHandler('pause',
 function start(){background(true);audio();playing=true;bar=-1;bars=0;step=0;t=ac.currentTime+.08;count=0;timer=setInterval(tick,25);$('go').textContent='وقّف';$('go').className='on';keepAwake()}
 function keepAwake(){const no=()=>$('awake').textContent='الموبايل مش سامح نمنع قفل الشاشة هنا. زوّد مدة إطفاء الشاشة من الإعدادات.';if(!navigator.wakeLock)return no();navigator.wakeLock.request('screen').then(l=>{if(!playing)return l.release();lock=l;$('awake').textContent='الشاشة هتفضل منوّرة'},no)}
 document.addEventListener('visibilitychange',()=>{if(playing&&document.hidden)tick();if(playing&&document.visibilityState=='visible'){ac.resume();keepAwake()}});
-function stop(){background(false);playing=false;clearInterval(timer);fillQ=endQ=filling=ending=false;$('go').textContent='ابدأ';$('go').className='';if(lock)lock.release();lock=null;$('awake').textContent='';light(-1)}
+function stop(){background(false);playing=false;clearInterval(timer);fillQ=endQ=filling=ending=false;introLeft=0;plan=null;$('go').textContent='ابدأ';$('go').className='';if(lock)lock.release();lock=null;$('awake').textContent='';light(-1)}
 function tempo(v){bpm=Math.min(200,Math.max(40,Math.round(v)));$('bpm').textContent=bpm;$('tempo').value=bpm}
 function draw(){$('dots').innerHTML='<i></i>'.repeat(cur[3].length);marks()}
 function marks(){document.querySelectorAll('[data-i]').forEach(b=>b.className=all[b.dataset.i]==(next||cur)?'on':'');$('fill').className=fillQ||filling?'on':'';$('end').className=endQ||ending?'on':'';document.querySelectorAll('[data-v]').forEach(b=>b.className=+b.dataset.v==nv?'on':'')}
 all.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.dataset.i=i;b.onclick=()=>{if(playing)next=s;else{cur=s;draw()}marks()};$(i<E.length?'east':'west').append(b)});
 $('go').onclick=()=>playing?stop():start();
+$('intro').onclick=()=>{if(playing)return;introLeft=2;$('go').click()};
 $('fill').onclick=()=>{if(playing)fillQ=true;marks()};
 $('end').onclick=()=>{if(playing)endQ=true;marks()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{nv=+b.dataset.v;if(!playing)v=nv;marks()});
@@ -235,7 +279,6 @@ document.addEventListener('keydown',e=>{const right=['ArrowRight','ArrowDown','P
 tempo(bpm);draw();
 level(0);
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <script>
 (()=>{const s=document.getElementById('sync'),o=document.getElementById('outsel'),v=document.getElementById('syncv'),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,x)=>{try{localStorage.setItem(k,x)}catch(e){}};
 const saved=()=>get('sync2-'+o.value)||o.value,show=()=>{s.value=saved();v.textContent=s.value};
@@ -246,7 +289,7 @@ s.oninput=()=>{v.textContent=s.value;put('sync2-'+o.value,s.value);mixNow()}})()
 <script>
 (()=>{const s=document.getElementById('lang');let l='ar';try{l=localStorage.getItem('lang')||'ar'}catch(e){}s.value=l;
 s.onchange=()=>{try{localStorage.setItem('lang',s.value)}catch(e){}location.reload()};
-if(l!='en')return;const T=[["الموبايل مش سامح نمنع قفل الشاشة هنا. زوّد مدة إطفاء الشاشة من الإعدادات.", "This phone won’t let the app keep the screen on. Increase the screen timeout in Settings."], ["التسجيل متحفظش. جرّب تاني من متصفح Chrome.", "Couldn’t save the recording. Try again in Chrome."], ["الطريقة اللي فاتح بيها مش بتدعم التسجيل.", "Recording isn’t supported here."], ["الموبايل مش سامح بالحفظ هنا.", "Saving isn’t allowed here."], ["المايك مشغول في تطبيق تاني.", "The microphone is in use by another app."], ["انسخ الكلام اللي في المربع", "Copy the text in the box"], ["قسّم الشاشة (كلمات + عازف)", "Split screen (lyrics + player)"], ["التحويل لـ MP3 محتاج نت.", "MP3 conversion needs internet."], ["الشكل ده ليه آلات محفوظة", "This shape has saved instruments"], ["لسه مفيش تظبيطات محفوظة", "No saved setups yet"], ["الصق كلمات الترنيمة هنا", "Paste lyrics here"], ["سماعة إيربودز / بلوتوث", "Earbuds / Bluetooth"], ["الشكل التالي (دلوقتي ", "Next variation (now "], ["سجّل صوتي مع الإيقاع", "Record my voice with rhythm"], ["🔒 افتح القفل للتعديل", "🔒 Unlock to edit"], ["واطي، قرّب من المايك", "Too quiet, move closer"], ["الشاشة هتفضل منوّرة", "Screen will stay on"], ["احفظ آلات الشكل ده", "Save this shape’s instruments"], ["المايك مرفوض هنا.", "Microphone permission denied."], ["التسجيل اتحفظ MP3", "Saved as MP3"], ["الإيقاع طالع من ", "Rhythm plays from "], ["بيحوّل لـ MP3...", "Converting to MP3..."], ["اختبر مستوى صوتي", "Test my level"], ["إيقاعات الترنيم", "Hymn Rhythms"], ["عالي، ابعد شوية", "Too loud, move back"], ["سماعة الموبايل", "Phone speaker"], ["التسجيل منفعش.", "Recording failed."], ["اتنسخت، ابعتها", "Copied, send it"], ["✕ اقفل التقسيم", "✕ Close split"], ["مايك الموبايل", "Phone mic"], ["بيسجّل دلوقتي", "Recording now"], ["مكساج التسجيل", "Recording mixer"], ["صوت السترينجز", "Strings volume"], ["انسخ تظبيطاتي", "Copy my setups"], ["وقّف الاختبار", "Stop test"], ["ظبط التزامن ", "Sync "], ["احفظ التسجيل", "Save recording"], ["وقّف التسجيل", "Stop recording"], ["التسجيل جاهز", "Recording ready"], ["الشكل التالي", "Next variation"], ["Low (الغليظ)", "Low"], ["High (الحاد)", "High"], ["صوت المصاحبة", "Accompaniment volume"], ["اسم التظبيطة", "Setup name"], ["صورة الكلمات", "Lyrics photo"], ["شكل الإيقاع", "Variation"], ["مصمودي كبير", "Masmoudi Kebir"], ["Mid (الوسط)", "Mid"], ["صوت الإيقاع", "Rhythm level"], ["رجّع الأصلي", "Reset"], ["قرار وخامسة", "Root and fifth"], ["رجعت للأصلي", "Reset to default"], ["عزل الدوشة", "Noise reduction"], ["وحدة كبيرة", "Wahda Kebira"], ["سماعي ثقيل", "Samai Thaqil"], ["مفيش مايك.", "No microphone found."], ["مقسوم سريع", "Fast Maqsoum"], ["دق السرعة", "Tap tempo"], ["سماعة سلك", "Wired headphones"], ["المازورة ", "Bar "], ["وضع العزف", "Play mode"], ["رجوع للنص", "Back to text"], ["تامبورين", "Tambourine"], ["المصاحبة", "Accompaniment"], ["تظبيطاتي", "My setups"], ["المايك ", "Mic "], ["سلو روك", "Slow Rock"], ["التسجيل", "Recording"], ["شفتتللي", "Chiftetelli"], ["جورجينا", "Jurjina"], ["هاي هات", "Hi-hat"], ["سترينجز", "Strings"], ["مظبوط ✓", "Good ✓"], ["السرعة", "Tempo"], ["الصوت ", "Volume "], ["كراتشي", "Karachi"], ["الآلات", "Instruments"], ["كلافيه", "Claves"], ["القرار", "Key"], ["كوردات", "Chords"], ["اتحفظت", "Saved"], ["🔓 اقفل", "🔓 Lock"], ["مقسوم", "Maqsoum"], ["صعيدي", "Saidi"], ["ملفوف", "Malfouf"], ["خليجي", "Khaliji"], ["بالاد", "Ballad"], ["رومبا", "Rumba"], ["ديسكو", "Disco"], ["ريفرب", "Reverb"], ["فلاحي", "Fallahi"], ["سامبا", "Samba"], ["كنتري", "Country"], ["تانجو", "Tango"], ["سوينج", "Swing"], ["صاجات", "Finger cymbals"], ["بندير", "Bendir"], ["تصفيق", "Claps"], ["درامز", "Drums"], ["بونجو", "Bongos"], ["كونجا", "Congas"], ["كاخون", "Cajon"], ["كاوبل", "Cowbell"], ["ماجير", "Major"], ["مينير", "Minor"], ["أبطأ", "Slower"], ["أسرع", "Faster"], ["ابدأ", "Start"], ["ختام", "Ending"], ["شرقي", "Eastern"], ["غربي", "Western"], ["بلدي", "Baladi"], ["وحدة", "Wahda"], ["أيوب", "Ayoub"], ["فالس", "Waltz"], ["مارش", "March"], ["بوسا", "Bossa"], ["من 4", "of 4"], ["وقّف", "Stop"], ["مايك", "Mic"], ["رجوع", "Back"], ["صوتي", "My voice"], ["دبكة", "Dabke"], ["دارج", "Darij"], ["فانك", "Funk"], ["ريجي", "Reggae"], ["هاوس", "House"], ["طبلة", "Tabla"], ["دهلة", "Dahla"], ["شيكر", "Shaker"], ["مزهر", "Mazhar"], ["مسح؟", "Delete?"], ["فيل", "Fill"], ["بوب", "Pop"], ["٦/٨", "6/8"], ["صدى", "Echo"], ["زفة", "Zaffa"], ["روك", "Rock"], ["خشب", "Woodblock"], ["مي♭", "Eb"], ["صول", "G"], ["لا♭", "Ab"], ["سي♭", "Bb"], ["دو#", "C#"], ["فا#", "F#"], ["باص", "Bass"], ["حفظ", "Save"], ["رق", "Riq"], ["دف", "Daf"], ["دو", "C"], ["ري", "D"], ["مي", "E"], ["فا", "F"], ["لا", "A"], ["سي", "B"]];
+if(l!='en')return;const T=[["الموبايل مش سامح نمنع قفل الشاشة هنا. زوّد مدة إطفاء الشاشة من الإعدادات.", "This phone won’t let the app keep the screen on. Increase the screen timeout in Settings."], ["التسجيل متحفظش. جرّب تاني من متصفح Chrome.", "Couldn’t save the recording. Try again in Chrome."], ["الطريقة اللي فاتح بيها مش بتدعم التسجيل.", "Recording isn’t supported here."], ["الموبايل مش سامح بالحفظ هنا.", "Saving isn’t allowed here."], ["المايك مشغول في تطبيق تاني.", "The microphone is in use by another app."], ["انسخ الكلام اللي في المربع", "Copy the text in the box"], ["قسّم الشاشة (كلمات + عازف)", "Split screen (lyrics + player)"], ["التحويل لـ MP3 محتاج نت.", "MP3 conversion needs internet."], ["الشكل ده ليه آلات محفوظة", "This shape has saved instruments"], ["لسه مفيش تظبيطات محفوظة", "No saved setups yet"], ["الصق كلمات الترنيمة هنا", "Paste lyrics here"], ["سماعة إيربودز / بلوتوث", "Earbuds / Bluetooth"], ["الشكل التالي (دلوقتي ", "Next variation (now "], ["سجّل صوتي مع الإيقاع", "Record my voice with rhythm"], ["🔒 افتح القفل للتعديل", "🔒 Unlock to edit"], ["واطي، قرّب من المايك", "Too quiet, move closer"], ["الشاشة هتفضل منوّرة", "Screen will stay on"], ["احفظ آلات الشكل ده", "Save this shape’s instruments"], ["المايك مرفوض هنا.", "Microphone permission denied."], ["التسجيل اتحفظ MP3", "Saved as MP3"], ["الإيقاع طالع من ", "Rhythm plays from "], ["بيحوّل لـ MP3...", "Converting to MP3..."], ["اختبر مستوى صوتي", "Test my level"], ["إيقاعات الترنيم", "Hymn Rhythms"], ["عالي، ابعد شوية", "Too loud, move back"], ["سماعة الموبايل", "Phone speaker"], ["التسجيل منفعش.", "Recording failed."], ["اتنسخت، ابعتها", "Copied, send it"], ["✕ اقفل التقسيم", "✕ Close split"], ["مايك الموبايل", "Phone mic"], ["بيسجّل دلوقتي", "Recording now"], ["مكساج التسجيل", "Recording mixer"], ["صوت السترينجز", "Strings volume"], ["انسخ تظبيطاتي", "Copy my setups"], ["وقّف الاختبار", "Stop test"], ["ظبط التزامن ", "Sync "], ["احفظ التسجيل", "Save recording"], ["وقّف التسجيل", "Stop recording"], ["التسجيل جاهز", "Recording ready"], ["الشكل التالي", "Next variation"], ["Low (الغليظ)", "Low"], ["High (الحاد)", "High"], ["صوت المصاحبة", "Accompaniment volume"], ["اسم التظبيطة", "Setup name"], ["صورة الكلمات", "Lyrics photo"], ["شكل الإيقاع", "Variation"], ["مصمودي كبير", "Masmoudi Kebir"], ["Mid (الوسط)", "Mid"], ["صوت الإيقاع", "Rhythm level"], ["رجّع الأصلي", "Reset"], ["قرار وخامسة", "Root and fifth"], ["رجعت للأصلي", "Reset to default"], ["عزل الدوشة", "Noise reduction"], ["وحدة كبيرة", "Wahda Kebira"], ["سماعي ثقيل", "Samai Thaqil"], ["مفيش مايك.", "No microphone found."], ["مقسوم سريع", "Fast Maqsoum"], ["دق السرعة", "Tap tempo"], ["سماعة سلك", "Wired headphones"], ["المازورة ", "Bar "], ["وضع العزف", "Play mode"], ["رجوع للنص", "Back to text"], ["تامبورين", "Tambourine"], ["المصاحبة", "Accompaniment"], ["تظبيطاتي", "My setups"], ["المايك ", "Mic "], ["سلو روك", "Slow Rock"], ["التسجيل", "Recording"], ["شفتتللي", "Chiftetelli"], ["جورجينا", "Jurjina"], ["هاي هات", "Hi-hat"], ["سترينجز", "Strings"], ["مظبوط ✓", "Good ✓"], ["السرعة", "Tempo"], ["الصوت ", "Volume "], ["كراتشي", "Karachi"], ["الآلات", "Instruments"], ["كلافيه", "Claves"], ["القرار", "Key"], ["كوردات", "Chords"], ["اتحفظت", "Saved"], ["🔓 اقفل", "🔓 Lock"], ["الختام", "Ending"], ["مقسوم", "Maqsoum"], ["صعيدي", "Saidi"], ["ملفوف", "Malfouf"], ["خليجي", "Khaliji"], ["بالاد", "Ballad"], ["رومبا", "Rumba"], ["ديسكو", "Disco"], ["ريفرب", "Reverb"], ["فلاحي", "Fallahi"], ["سامبا", "Samba"], ["كنتري", "Country"], ["تانجو", "Tango"], ["سوينج", "Swing"], ["صاجات", "Finger cymbals"], ["بندير", "Bendir"], ["تصفيق", "Claps"], ["درامز", "Drums"], ["بونجو", "Bongos"], ["كونجا", "Congas"], ["كاخون", "Cajon"], ["كاوبل", "Cowbell"], ["ماجير", "Major"], ["مينير", "Minor"], ["مقدمة", "Intro"], ["أبطأ", "Slower"], ["أسرع", "Faster"], ["ابدأ", "Start"], ["ختام", "Ending"], ["شرقي", "Eastern"], ["غربي", "Western"], ["بلدي", "Baladi"], ["وحدة", "Wahda"], ["أيوب", "Ayoub"], ["فالس", "Waltz"], ["مارش", "March"], ["بوسا", "Bossa"], ["من 4", "of 4"], ["وقّف", "Stop"], ["مايك", "Mic"], ["رجوع", "Back"], ["صوتي", "My voice"], ["دبكة", "Dabke"], ["دارج", "Darij"], ["فانك", "Funk"], ["ريجي", "Reggae"], ["هاوس", "House"], ["طبلة", "Tabla"], ["دهلة", "Dahla"], ["شيكر", "Shaker"], ["مزهر", "Mazhar"], ["مسح؟", "Delete?"], ["فيل", "Fill"], ["بوب", "Pop"], ["٦/٨", "6/8"], ["صدى", "Echo"], ["زفة", "Zaffa"], ["روك", "Rock"], ["خشب", "Woodblock"], ["مي♭", "Eb"], ["صول", "G"], ["لا♭", "Ab"], ["سي♭", "Bb"], ["دو#", "C#"], ["فا#", "F#"], ["باص", "Bass"], ["حفظ", "Save"], ["رق", "Riq"], ["دف", "Daf"], ["دو", "C"], ["ري", "D"], ["مي", "E"], ["فا", "F"], ["لا", "A"], ["سي", "B"]];
 const tr=x=>T.reduce((r,[a,b])=>r.split(a).join(b),x);
 const walk=n=>{if(n.parentNode===s||n===s)return;if(n.nodeType==3){const x=tr(n.data);if(x!=n.data)n.data=x}else n.childNodes.forEach(walk)};
 document.documentElement.lang='en';document.documentElement.dir='ltr';s.style.float='right';document.title=tr(document.title);
