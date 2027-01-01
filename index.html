@@ -36,9 +36,6 @@ label{display:flex;gap:8px;align-items:center;margin-top:8px}label input{flex:1}
 <div id="awake" role="status"></div>
 <div class="g" style="margin-top:6px"><button id="intro" type="button">مقدمة</button><button id="fill">فيل</button><button id="end">ختام</button></div>
 <details id="recbox" style="margin-top:6px"><summary style="border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px;text-align:center;font-weight:800;cursor:pointer">التسجيل</summary>
-<button id="lv-btn" type="button" style="width:100%;margin-top:6px">اختبر مستوى صوتي</button>
-<div dir="ltr" style="height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px"><div id="lv-bar" style="height:100%;width:0"></div></div>
-<div id="lv-msg" style="text-align:center;font-weight:800;min-height:1.5em"></div>
 <button id="rec" style="width:100%;margin-top:6px">سجّل صوتي مع الإيقاع</button>
 <label>المايك <select id="micsel" style="flex:1;min-width:0"><option value="">مايك الموبايل</option></select></label>
 <label>الإيقاع طالع من <select id="outsel" style="flex:1;min-width:0"><option value="540">سماعة إيربودز / بلوتوث</option><option value="200">سماعة الموبايل</option><option value="150">سماعة سلك</option></select></label>
@@ -94,6 +91,9 @@ const X=[
 X.splice(E.length,0,...[["D.Tk..TkD..kT..k", "DkTk.kTkDk.kTk.k", "D.Tk..TkD..kT.Tk"], ["DT.TD.Tk", "DT.TDkTk", "DT.TD.Tk"], ["T..DT.Dk", "Tk.DTkDk", "T..DT.Dk"], ["D.kT.kTkD.DkT..k", "DkkT.kTkDkDkTk.k", "D.kT.kTkD.DkT.Tk"], ["D.DkT.DkD.DkT.Tk", "DkDkTkDkDkDkTkTk", "D.DkT.DkD.DkT.Tk"], ["D.TTD.TkD.TTT.Tk", "DkTTDkTkDkTTTkTk", "D.TTD.TkD.TTT.Tk"], ["D..T.D.TT.", "Dk.T.D.TTk", "D..T.DTTT."], ["D.TTT.", "DkTTTk", "D.TTT."]]);X.push(...[[["K......KK.K....K", "....S.......S..."], ["K.......K.K.....", "....S..S....S..S"], ["K.....K.K.K...K.", "...SS..S...SS..S"]], [["K.K....K..K..K.K", "....S..S.S..S..."], ["K.K.......K..K..", "....S..S.S..S..S"], ["K.K...K...K..KK.", "...SS..S.S.SS..S"]], [["K..KK..KK..KK..K", "S.S..S.SS.S..S.S"], ["K..KK..KK..KK..K", "S.S..S.SS.S..S.S"], ["K..KK.KKK..KK.KK", "S.SS.S.SS.SS.S.S"]], [[".......KK......K", "....S.......S..."], ["........K.......", "....S..S....S..S"], ["......K.K.....K.", "...SS..S...SS..S"]], [["K...K..KK...K..K", "..S.S.S...S.S.S."], ["K...K...K...K...", "..S.S.SS..S.S.SS"], ["K...K.K.K...K.K.", "..SSS.SS..SSS.SS"]], [["K...K..KK...K..K", "......S.......SS"], ["K...K...K...K...", "......SS......SS"], ["K...K.K.K...K.K.", "...S..SS...S..SS"]], [["K..K..KK.K..", "...S.S...S.S"], ["K..K..K..K..", "...S.S.S.S.S"], ["K..K..K..K..", "...S.S.S.S.S"]], [["K...K..KK...K..K", "..S...S...S...S."], ["K...K...K...K...", "..S...SS..S...SS"], ["K...K.K.K...K.K.", "..SS..SS..SS..SS"]]]);
 E.push(...[["مقسوم سريع", 130, 4, "D.T...T.D...T..."], ["فلاحي", 128, 4, "DT.TD.T."], ["كراتشي", 112, 4, "T..DT.D."], ["شفتتللي", 84, 2, "D.kT.kT.D.D.T..."], ["دبكة", 115, 4, "D.D.T.D.D.D.T.T."], ["زفة", 104, 4, "D.TTD.T.D.TTT.T."], ["جورجينا", 100, 2, "D..T.D.TT."], ["دارج", 110, 2, "D.TTT."]]);
 W.push(...[["روك", 115, 4, "K.......K.K.....", "....S.......S..."], ["فانك", 100, 4, "K.K.......K..K..", "....S..S.S..S..."], ["سامبا", 104, 4, "K..KK..KK..KK..K", "S.S..S.SS.S..S.S"], ["ريجي", 76, 4, "........K.......", "....S.......S..."], ["كنتري", 108, 4, "K...K...K...K...", "..S.S.S...S.S.S."], ["تانجو", 120, 4, "K...K...K...K...", "......S.......SS"], ["سوينج", 130, 3, "K..K..K..K..", "...S.S...S.S"], ["هاوس", 124, 4, "K...K...K...K...", "..S...S...S...S."]]);
+W.push(['٨ بيت',100,4,'K.......K.K.....','....S.......S...'],['١٦ بيت',88,4,'K......K..K.....','....S.......S...']);
+X.push([['K.......KK......','....S.......S...'],['K.....K.K.......','....S.......S..S'],['K.K.....K.K...K.','....S.......S...']],
+[['K......KK.K....K','....S..S.S..S...'],['K.K....K..K..K..','....S..S....S..S'],['K..K..K...KK....','....S..S.S..S.SS']]);
 X.splice(E.length,0,["B..b.gg.b..b..bg", "B.gb..g.b.gb..b.", "B..b..b.B..b.bbb"]);E.push(["بندير", 105, 4, "B..b..g.b..b..b."]);
 const $=id=>document.getElementById(id),all=[...E,...W];
 let v=0,nv=0,bar=-1;
@@ -113,6 +113,15 @@ if(c=='D'){tone(time,190,82,.09,.7);tone(time,95,72,.55,1.1);tone(time,210,165,.
 if(c=='T'){tone(time,430,390,.12,.4,'triangle');tone(time,1180,1100,.07,.25);tone(time,2350,2200,.05,.15);hiss(time,'bandpass',3600,.07,1.3);jingle(time,.3)}
 if(c=='k'){tone(time,900,820,.04,.2,'triangle');hiss(time,'bandpass',4800,.04,.7);jingle(time,.12)}
 if(c=='K'){tone(time,160,48,.12,1.2);tone(time,60,42,.32,.9);hiss(time,'bandpass',2500,.015,.6)}
+if(c=='1'||c=='2'||c=='3'){const q={1:260,2:180,3:120}[c],w=1;tone(time,q,q*.62,.28,.9*w);}
+if(c=='Z'){hiss(time,'highpass',8000,.08,.25)}
+if(c=='P'){hiss(time,'bandpass',1400,.07,.8)}
+if(c=='M'){tone(time,150,85,.18,.9)}
+if(c=='R'){hiss(time,'highpass',6500,.13,.35);tone(time,5200,5150,.1,.06)}
+if(c=='X'){tone(time,430,300,.06,.7);hiss(time,'bandpass',2600,.035,.6)}
+if(c=='W'){tone(time,950,880,.07,.55)}
+if(c=='F'){tone(time,115,68,.32,1);hiss(time,'lowpass',700,.09,.5)}
+if(c=='H'){tone(time,90,40,.55,1.7);tone(time,160,75,.22,.9);hiss(time,'lowpass',500,.07,.8)}
 if(c=='S'){hiss(time,'bandpass',2200,.2,.9);hiss(time,'highpass',5000,.14,.4);tone(time,240,175,.11,.6,'triangle')}
 }
 function jingle(time,v){hiss(time,'bandpass',8200,.11,v);hiss(time+.012,'bandpass',10800,.09,v*.8)}
@@ -146,9 +155,11 @@ $('s-save').onclick=()=>keepShape([...document.querySelectorAll('input[id^=i-]:c
 $('s-reset').onclick=()=>keepShape();
 $('s-copy').onclick=async()=>{if(!Object.keys(mine).length){$('s-msg').textContent='لسه مفيش تظبيطات محفوظة';return}const o=$('s-out');o.value=JSON.stringify(mine);o.hidden=false;o.select();try{await navigator.clipboard.writeText(o.value);$('s-msg').textContent='اتنسخت، ابعتها'}catch(e){$('s-msg').textContent='انسخ الكلام اللي في المربع'}};
 let introLeft=0,endBar=0,plan=null;
-function bigCrash(time){const len=1.1,buf=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),pk=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;hp.type='highpass';hp.frequency.value=4000;pk.type='peaking';pk.frequency.value=8500;pk.gain.value=6;
-g.gain.setValueAtTime(.12,time);g.gain.linearRampToValueAtTime(.42,time+.3);g.gain.exponentialRampToValueAtTime(.001,time+1);s.connect(hp).connect(pk).connect(g).connect(out);s.start(time);s.stop(time+len)}
+let tail,fillNo=0,lastOrn=-1;
+function bigCrash(time){if(!tail){tail=ac.createConvolver();const ir=ac.createBuffer(1,ac.sampleRate*1.8|0,ac.sampleRate);for(let n=0;n<1;n++){const x=ir.getChannelData(n);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2.5)}tail.buffer=ir}
+const len=.4,buf=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain(),wet=ac.createGain();s.buffer=buf;hp.type='highpass';hp.frequency.value=5000;
+g.gain.setValueAtTime(.26,time);g.gain.exponentialRampToValueAtTime(.001,time+len);wet.gain.value=.9;s.connect(hp).connect(g).connect(out);g.connect(tail).connect(wet).connect(out);s.start(time)}
 function play(c,time,vel){const main=out,g=ac.createGain();g.gain.value=vel;g.connect(main);out=g;hit(c,time);out=main}
 function makeBar(kind,n,west,v){const K=west?'K':'D',S=west?'S':'T',G=west?'S':'k',m={},put=(s,c,v,f)=>{s=Math.min(n-1,Math.round(s));(m[s]=m[s]||[]).push([f||0,c,v])},at=x=>Math.round(n*x/16),
 run=(a,b,list)=>{for(let s=a;s<b;s++)for(const f of [0,.5]){const q=(s-a+f)/(b-a);put(s,list[Math.min(list.length-1,Math.floor(q*list.length))],.45+.6*q,f)}},
@@ -164,11 +175,11 @@ if(v==0){hits(K,[0,8],.8);hits(S,[12,14],.8)}
 if(v==1){hits(K,[0,4,8],1);hits(S,[2,6],.7);roll(12)}
 if(v==2){hits(K,[0,4],1);hits(S,[3,6],.8);roll(8)}
 if(v==3){hits(K,[0,4,8,12],1);run(at(4),n,[G,G,S])}}
-if(kind=='fill'){
-if(v==0){put(at(12),S,.8);put(at(14),S,1)}
-if(v==1)roll(12);
-if(v==2){put(at(8),K,1);hits(S,[9,11],.8);roll(12)}
-if(v==3){for(const x of [8,11])accent(at(x),.9);put(at(10),G,.5);roll(12)}}
+if(kind=='fill'){const f=(v+fillNo)%4,boom=l=>l.forEach(x=>{put(at(x),'H',1);put(at(x),K,1)});put(at(8),'C',.55);
+if(f==0){boom([8,12]);hits(S,[10,11],.9);roll(13)}
+if(f==1){boom([8,10]);hits(S,[11],.9);run(at(12),n,[S,G,S])}
+if(f==2){boom([8,11,14]);hits(S,[9,12,15],1);hits(G,[10,13],.7)}
+if(f==3){boom([8,12,14]);run(at(8),at(12),[G,S]);hits(S,[13,15],1)}}
 if(kind=='end0'){
 if(v==0)hits(S,[12,14],.8);if(v==1)roll(12);if(v==2)roll(8);if(v==3){put(at(8),K,1);put(at(10),S,.8);roll(11)}}
 if(kind=='break'){put(0,K,1);
@@ -182,11 +193,47 @@ function barPlan(p,n,west){const K=west?'K':'D',S=west?'S':'T',G=west?'S':'k';
 if(introLeft>0)return{from:0,add:makeBar(introLeft==2?'intro0':'intro1',n,west,v),keep:0};
 if(ending)return endBar==0?{add:makeBar('end0',n,west,v),keep:at12(n)}:{add:makeBar('break',n,west,v),keep:0};
 if(filling)return{add:makeBar('fill',n,west,v),keep:n/2};
-const add={},put=(s,c,v)=>(add[s]=add[s]||[]).push([0,c,v]);
-for(let s=1;s<n;s++)if(p.every(l=>l[s]=='.')&&Math.random()<.13)put(s,G,west?.2:.35);
-if(bars%4==0){put(n-2,S,.55);put(n-1,Math.random()<.5?G:S,.75)}
+const add={},put=(s,c,v,f)=>{if(s>=0&&s<n)(add[s]=add[s]||[]).push([f||0,c,v])},free=s=>p.every(l=>l[s]=='.'),h=Math.floor(n/2);
+for(let s=1;s<n;s++)if(free(s)&&Math.random()<.25)put(s,G,west?.2:.33);
+let o;do o=Math.floor(Math.random()*7);while(o==lastOrn);lastOrn=o;
+if(o==0){put(n-2,S,.55);put(n-2,G,.45,.5);put(n-1,G,.65);put(n-1,G,.5,.5)}
+if(o==1){for(const s of [h-2,h-1]){put(s,G,.5);put(s,G,.4,.5)}}
+if(o==2){let c=0;for(let s=1;s<n&&c<3;s+=2)if(free(s)){put(s,S,.6);c++}}
+if(o==3){for(let s=1;s<n;s++)if(free(s))put(s,G,s%2?.3:.45)}
+if(o==4){put(n-3,S,.6);put(n-2,S,.7);put(n-1,S,.85)}
+if(o==5){put(h-1,K,.6);put(n-1,K,.7);put(n-2,G,.5,.5)}
+if(o==6){put(1,G,.5,.5);put(h,S,.65);put(h+1,G,.5,.5);put(n-1,S,.6)}
 if(bars%8==1&&bars>1)put(0,'C',.6);
 return{add,keep:n}}
+let held=false,brkOn=false,brkLeft=0,brk=null,lastSt=-1;
+let turn=0;
+// جملة (سؤال) وبعدها رد بيعلى: H دُم تقيل، D دُم، T تك، k تكة خفيفة، r تكتين سريعين، . سكتة
+const ASK=['H..kT.kk','H.kkD.T.','D.kTk.D.','H.T..kT.'],ANS=['D.kkDkrr','T.kTkkrr','D..DT.rr','kkTkD.rr'];
+// [الدُم، التك، التكة الخفيفة، الزينة]
+const KITS=[['K','S','G','Z'],['K','tom','X',null],['F','X','R','R'],['M','P','Z','W'],['K','W','X','R'],['F','tom','G','Z']];
+function newBrk(n,west){const K=west?'K':'D',S=west?'S':'T',G=west?'S':'k',h=Math.floor(n/2),add={};
+[0,h].forEach((base,q)=>{const list=q?ANS:ASK;let o;do o=Math.floor(Math.random()*4);while(o+q*4==lastSt);lastSt=o+q*4;const used={},tone_=turn++%KITS.length;
+[...list[o]].forEach((ch,x)=>{const i=base+Math.floor(x*h/8);if(ch=='.'||i>=n||used[i])return;used[i]=1;
+const g=(q?.7+x*.07:1)*(.95+Math.random()*.1),put=(c,v,fr)=>(add[i]=add[i]||[]).push([fr||0,c,v*g]);
+// كل نص جملة له لون واحد واضح، فالآلات ما تتزاحمش
+let [low,hi,soft,fx]=KITS[tone_];if(low=='K')low=K;if(hi=='S')hi=S;if(soft=='G')soft=G;
+if(ch=='H'){put('H',1);put(low,.9)}
+if(ch=='D')put(low,1.1);
+if(ch=='T')put(hi=='tom'?String(1+Math.min(2,Math.floor(x/3))):hi,1);
+if(ch=='k')put(soft,.5);
+if(ch=='r'){put(soft,.55);put(hi=='tom'?(x<6?'2':'3'):hi,.75,.5)}
+if(fx&&x%4==2)put(fx,.55)})});
+return add}
+const fillLook=()=>{$('fill').style.outline=brkOn?'3px solid currentColor':''};
+function fillDown(){if(!playing||count>0||introLeft>0)return;const west=!!cur[4],n=pats()[0].length;
+if(!brkOn){brk=newBrk(n,west);if($(west?'i-drums':'i-tabla').checked){const now=ac.currentTime;play('H',now,1)}}
+brkOn=true;brkLeft=Math.floor(n/2);fillLook()}
+function endNow(){if(!playing)return;const west=!!cur[4],K=west?'K':'D',S=west?'S':'T';
+if($(west?'i-drums':'i-tabla').checked){const now=ac.currentTime,d=Math.max(.11,Math.min(.17,15/bpm)),G=west?'S':'k';
+// قفلة: ضربة فورية، فيل، تهدئة، وبعدين الخبطة الأخيرة والتش
+[[0,'H',K],[1,S],[2,G],[3,'H',K],[4,S],[4.5,G],[5,S],[6,'H',K,'M'],[7,'1'],[8,'2'],[9,'3'],[10.5,'H',K],[12,S]].forEach(([x,...l])=>l.forEach(c=>play(c,now+x*d,c==G?.6:c==S?.9:1.1)));
+const end=now+14*d;play('H',end,1);play(K,end,.9);play('M',end,.8);bigCrash(end)}
+held=false;brkOn=false;fillLook();stop();marks()}
 function tick(){
 while(playing&&t<ac.currentTime+(document.hidden?1.5:.12)){
 const sub=cur[2],dur=60/bpm/sub;
@@ -194,15 +241,17 @@ if(count>0){tone(t,1200,1200,.06,.5);t+=60/bpm;count--;continue}
 if(step==0){if(next){cur=next;next=null;bar=-1;draw();continue}filling=fillQ;fillQ=false;if(ending)endBar++;else{ending=endQ;endBar=0}endQ=false;if(introLeft>0||ending)filling=false;v=nv;if(cur[0]+'|'+v!=applied)level(v);bar=(bar+1)%4;bars++;$('bar').textContent='المازورة '+(bar+1)+' من 4';marks()}
 const p=pats(),n=p[0].length,west=!!cur[4],kit=west?'i-drums':'i-tabla';
 if(step==0||!plan){plan=barPlan(p,n,west);if(introLeft>0||ending)$('bar').textContent=ending?'الختام':'مقدمة'}
-const groove=step<plan.keep;
+if(brkOn&&step==0)brk=newBrk(n,west);
+const groove=!brkOn&&step<plan.keep;
 if($(kit).checked){if(groove)for(let l=0;l<p.length;l++){const c=p[l][step];if(c!='.')play(c,t,.9+Math.random()*.2)}
-for(const [f,c,vel] of plan.add[step]||[])play(c,t+f*dur,vel)}
+for(const [f,c,vel] of (brkOn?brk:plan.add)[step]||[])play(c,t+f*dur,vel)}
 if(groove&&introLeft==0)perc(west?(p[1][step]!='.'?'T':p[0][step]=='K'?'D':'.'):p[0][step],step,sub,t);
-const half=sub==3?1:sub==2?1:2;
+const half=sub==3?1:sub==2?1:cur[0]=='١٦ بيت'?1:2;
 if(groove&&west&&$('i-hat').checked&&step%half==0)hiss(t,'highpass',7500,.04,step%sub?.15:.28);
 const s=step;setTimeout(()=>light(s),Math.max(0,(t-ac.currentTime)*1000));
 t+=dur*(ending&&endBar==1?1+.35*step/n:1);step=(step+1)%n;
-if(step==0){if(introLeft>0){introLeft--;if(!introLeft&&$(kit).checked)play('C',t,.7)}if(ending&&endBar>=1){if($(kit).checked){play(west?'K':'D',t,1.3);bigCrash(t)}stop();marks()}}
+if(brkOn&&--brkLeft<=0&&!held&&step%sub==0){brkOn=false;fillLook();if($(kit).checked){play('C',t,.8);play('H',t,1)}}
+if(step==0){if(filling){fillNo++;if($(kit).checked){play('C',t,.8);play('H',t,1)}}if(introLeft>0){introLeft--;if(!introLeft&&$(kit).checked)play('C',t,.7)}if(ending&&endBar>=1){if($(kit).checked){play(west?'K':'D',t,.8);bigCrash(t)}stop();marks()}}
 }}
 function light(s){[...$('dots').children].forEach((d,i)=>d.className=playing&&i==s?'on':'')}
 let keep;
@@ -227,8 +276,10 @@ function marks(){document.querySelectorAll('[data-i]').forEach(b=>b.className=al
 all.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.dataset.i=i;b.onclick=()=>{if(playing)next=s;else{cur=s;draw()}marks()};$(i<E.length?'east':'west').append(b)});
 $('go').onclick=()=>playing?stop():start();
 $('intro').onclick=()=>{if(playing)return;introLeft=2;$('go').click()};
-$('fill').onclick=()=>{if(playing)fillQ=true;marks()};
-$('end').onclick=()=>{if(playing)endQ=true;marks()};
+{const b=$('fill'),up=()=>{held=false};b.style.touchAction='none';b.style.userSelect=b.style.webkitUserSelect='none';
+b.onpointerdown=e=>{e.preventDefault();held=true;fillDown()};b.onpointerup=b.onpointercancel=b.onpointerleave=up;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)fillDown()};
+document.addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)&&!e.repeat&&playing)held=true});document.addEventListener('keyup',up);window.addEventListener('blur',up)}
+$('end').onpointerdown=e=>{e.preventDefault();endNow()};$('end').onclick=endNow;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{nv=+b.dataset.v;if(!playing)v=nv;marks()});
 $('tempo').oninput=e=>tempo(e.target.value);
 $('minus').onclick=()=>tempo(bpm-2);$('plus').onclick=()=>tempo(bpm+2);
@@ -306,21 +357,7 @@ q('rec').addEventListener('click',()=>{locked=true;apply()});
 for(const [id,d] of [['sync-down',-10],['sync-up',10]])q(id).onclick=()=>{const s=q('sync');s.value=+s.value+d;s.oninput()};
 apply()})();
 </script>
-<script>
-(()=>{const q=id=>document.getElementById(id);let test=null,node=null,an=null,seen=null,peak=0,last=0;
-const buf=new Float32Array(1024);
-function stopTest(){if(test){test.getTracks().forEach(t=>t.stop());test=null}q('lv-btn').textContent='اختبر مستوى صوتي'}
-q('lv-btn').onclick=async()=>{if(test)return stopTest();try{const o={echoCancellation:false,noiseSuppression:q('denoise').checked,autoGainControl:false},d=q('micsel').value;if(d)o.deviceId={exact:d};audio();await ac.resume();test=await navigator.mediaDevices.getUserMedia({audio:o});q('lv-btn').textContent='وقّف الاختبار'}catch(e){q('lv-msg').textContent='المايك مرفوض هنا.'}};
-q('rec').addEventListener('click',stopTest,true);
-setInterval(()=>{const live=s=>s&&s.getTracks()[0].readyState=='live';const s=test||(typeof mic!='undefined'&&live(mic)?mic:null);
-if(!s){if(seen){node.disconnect();seen=null;q('lv-bar').style.width='0';q('lv-msg').textContent='';peak=0}return}
-if(s!==seen){if(node)node.disconnect();seen=s;node=ac.createMediaStreamSource(s);an=ac.createAnalyser();an.fftSize=1024;node.connect(an)}
-an.getFloatTimeDomainData(buf);let p=0;for(const x of buf)p=Math.max(p,Math.abs(x));p*=4*q('m-vox').value/100;
-const now=Date.now();if(p>=peak||now-last>900){peak=p;last=now}
-const db=20*Math.log10(peak||1e-4),lo=db<-18,hi=db>0;
-q('lv-bar').style.width=Math.max(0,Math.min(100,(db+40)/46*100))+'%';q('lv-bar').style.background=lo?'#d99a00':hi?'#c62828':'#2e7d32';
-q('lv-msg').textContent=lo?'واطي، قرّب من المايك':hi?'عالي، ابعد شوية':'مظبوط ✓'},80)})();
-</script>
+
 <style>
 @media(max-height:620px){
 .live main{padding:4px 8px}.live h1,.live #lang,.live #awake,.live #bar,.live button[onclick],.live .mode-btn,.live #play-back{display:none!important}
